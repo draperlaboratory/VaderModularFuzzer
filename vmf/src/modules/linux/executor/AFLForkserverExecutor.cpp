@@ -160,7 +160,7 @@ void AFLForkserverExecutor::init(ConfigInterface& config) {
         }
     }
 
-    if (!startForkserver())
+    if (!defer_forkserver_start && !startForkserver())
         throw RuntimeException("Failed to launch SUT", RuntimeException::UNEXPECTED_ERROR);
     
     initializeTraces();
@@ -612,7 +612,7 @@ void AFLForkserverExecutor::loadConfig(ConfigInterface &config) {
     if (sut_use_stdin == false) {
         /* Detect stdin vs. file-based SUT test case delivery */
         snprintf(testcase_file, sizeof(testcase_file),
-                "%s/testcase_file",  output_dir.c_str());
+                "%s/%s",  output_dir.c_str(), testcase_file_name.c_str());
         LOG_DEBUG << "Opening testcase file " << testcase_file;
         sut_test_write = open(testcase_file, O_RDWR | O_CREAT | O_TRUNC, 0600);
         sut_test_read = sut_test_write; /* Close of SUT write occurs with close of sut_test_read */

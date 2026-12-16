@@ -29,6 +29,8 @@ if(WIN32)
 else()
     list(APPEND CoreModules_SOURCES
         linux/executor/AFLForkserverExecutor.cpp
+        linux/executor/HexciteExecutor.cpp
+        linux/executor/hexcite/HexciteBlockMap.cpp
         linux/initialization/KleeInitialization.cpp
         linux/initialization/StringsInitialization.cpp
         linux/initialization/DictionaryInitialization.cpp
@@ -150,4 +152,11 @@ set_vmf_compile_options(CoreModules)
 
 
 install(TARGETS CoreModules DESTINATION "${CMAKE_INSTALL_PREFIX}/plugins")
+
+# HeXcite trap mode: preloaded into the oracle (see HexciteExecutor)
+if(NOT WIN32)
+    add_library(hexcite_trap SHARED linux/executor/hexcite/hexcite_trap_preload.c)
+    target_link_libraries(hexcite_trap PRIVATE ${CMAKE_DL_LIBS})
+    install(TARGETS hexcite_trap DESTINATION "${CMAKE_INSTALL_PREFIX}/lib")
+endif()
 
