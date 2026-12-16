@@ -108,6 +108,20 @@ void vmf::AFLForkserverExecutor::disconnectForkserver()
         LOG_DEBUG << "Disconnecting file handle to SUT";
         close(sut_test_read);
     }
+
+    /* Close the fuzzer's ends of the control and status pipes. startForkserver() creates a new pair on
+       every (re)start, so without this each restart leaks two descriptors and eventually collides
+       with the fixed descriptors (CTRL_PIPE_RD/STAT_PIPE_WR) used by the forkserver protocol. */
+    if (CTRL_PIPE_WR > 0)
+    {
+        close(CTRL_PIPE_WR);
+        CTRL_PIPE_WR = 0;
+    }
+    if (STAT_PIPE_RD > 0)
+    {
+        close(STAT_PIPE_RD);
+        STAT_PIPE_RD = 0;
+    }
     LOG_DEBUG << "Disconnected forkserver";
 }
 
