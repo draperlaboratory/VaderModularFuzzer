@@ -213,6 +213,11 @@ protected:
     /// Utility to inspect/manipulate AFL Coverage data
     AFLCoverageUtil cov_util;
 
+    ///Name of the file (in the forkserver output directory) that test cases are delivered in
+    std::string testcase_file_name = "testcase_file";
+    ///If set, init() configures the module but leaves starting the forkserver to a subclass (HexciteExecutor's oracle)
+    bool defer_forkserver_start = false;
+
     /* Various collections of coverage map data */
     ///Holds coverage data recorded from a single, most recent, run
     uint8_t* trace_bits = nullptr;
@@ -559,7 +564,7 @@ protected:
      */
     void setResourceLimits(void);
 
-    void initSUTEnv();
+    virtual void initSUTEnv();
     void initSANEnv();
     void getASANOptions(std::string& options);
     void getLSANOptions(std::string& options);
